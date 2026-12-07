@@ -52,3 +52,14 @@ CREATE TABLE jurnal (
   durata_ms INT NOT NULL,                               -- cat a durat cererea, in milisecunde
   creat_la DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP  -- cand a fost scris randul
 );
+
+
+-- Tabela conturilor (laboratorul 6)
+DROP TABLE IF EXISTS utilizatori;
+
+CREATE TABLE utilizatori (
+  id INT AUTO_INCREMENT PRIMARY KEY,                    -- identificator generat automat
+  email VARCHAR(150) NOT NULL UNIQUE,                   -- UNIQUE: nu pot exista doua conturi cu acelasi email
+  parola_hash VARCHAR(255) NOT NULL,                    -- hash-ul bcrypt al parolei, niciodata parola
+  creat_la DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP  -- cand a fost creat contul
+);

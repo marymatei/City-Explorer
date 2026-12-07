@@ -5,6 +5,8 @@ import { pool } from './db.js'
 import statistici from './rute/statistici.js'
 import { jurnal } from './jurnal.js'
 import jurnalRute from './rute/jurnal.js'
+import auth from './rute/auth.js'
+import { cereToken } from './autentificare.js'
 
 // Creeaza aplicatia Express
 const app = express()
@@ -46,8 +48,8 @@ app.get('/api/destinatii/caut', async (req, res) => {
   res.json(randuri.map((d) => ({ ...d, id: String(d.id), vizitat: Boolean(d.vizitat) })))
 })
 
-// POST /api/destinatii - adauga o destinatie noua (exercitiul 2)
-app.post('/api/destinatii', async (req, res) => {
+// POST /api/destinatii - adauga o destinatie noua; cere token (laboratorul 6)
+app.post('/api/destinatii', cereToken, async (req, res) => {
   const { oras, tara, zile } = req.body // datele trimise de client
 
   // Validarea pe server: oras si tara obligatorii, zile intreg intre 1 si 30
@@ -70,8 +72,8 @@ app.post('/api/destinatii', async (req, res) => {
   res.status(201).json({ id: String(rezultat.insertId), oras, tara, zile, vizitat: false })
 })
 
-// PATCH /api/destinatii/:id - schimba doar campul vizitat (exercitiul 3)
-app.patch('/api/destinatii/:id', async (req, res) => {
+// PATCH /api/destinatii/:id - schimba doar campul vizitat; cere token (laboratorul 6)
+app.patch('/api/destinatii/:id', cereToken, async (req, res) => {
   const id = Number(req.params.id)            // id-ul din adresa, transformat in numar
   const vizitat = Boolean(req.body.vizitat)   // noua valoare, din corpul cererii
 
@@ -95,8 +97,8 @@ app.patch('/api/destinatii/:id', async (req, res) => {
   res.json({ ...d, id: String(d.id), vizitat: Boolean(d.vizitat) })
 })
 
-// In plus fata de ghid: DELETE /api/destinatii/:id, folosita de butonul rosu Sterge
-app.delete('/api/destinatii/:id', async (req, res) => {
+// DELETE /api/destinatii/:id - sterge o destinatie; cere token (laboratorul 6, exercitiul 2c)
+app.delete('/api/destinatii/:id', cereToken, async (req, res) => {
   const [rezultat] = await pool.query(
     'DELETE FROM destinatii WHERE id = ?',
     [Number(req.params.id)],
@@ -120,6 +122,9 @@ app.use('/api/statistici', statistici)
 
 // Rutele raportului, din fisierul rute/jurnal.js
 app.use('/api/jurnal', jurnalRute)
+
+// Rutele conturilor, din fisierul rute/auth.js (laboratorul 6)
+app.use('/api/auth', auth)
 
 // Porneste serverul pe portul din .env (3000)
 app.listen(process.env.PORT, () => {
